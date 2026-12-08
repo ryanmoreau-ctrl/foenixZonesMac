@@ -1,0 +1,26 @@
+# macOS
+.DS_Store
+._*
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+.venv/
+venv/
+
+# Build & packaging artifacts
+dist/
+build/
+*.app/
+*.dmg
+*.pkg
+*.icns
+
+# Editors
+.vscode/
+.idea/
+*.swp
+*~

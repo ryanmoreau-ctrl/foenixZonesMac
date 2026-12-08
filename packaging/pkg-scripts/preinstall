@@ -1,0 +1,7 @@
+#!/bin/bash
+# Quit a running foenixZones (it restores macOS edge tiling on a normal quit) and remove the
+# old bundle so files dropped from the new version do not linger.
+pkill -TERM -x foenixZones 2>/dev/null && sleep 1
+pkill -KILL -x foenixZones 2>/dev/null
+rm -rf "$2/Applications/foenixZones.app"
+exit 0
