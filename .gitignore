@@ -2,14 +2,8 @@
 .DS_Store
 ._*
 
-# Python
-__pycache__/
-*.py[cod]
-*$py.class
-*.egg-info/
-.pytest_cache/
-.venv/
-venv/
+# Rust
+/target/
 
 # Build & packaging artifacts
 dist/

@@ -1,13 +1,12 @@
 # foenixZonesMac
 
-Zone-based window snapping for macOS. A port of foenixZones (FI-0014, Linux/X11), which brings the PowerToys
-FancyZones workflow to the Mac. It runs as a menu-bar app.
+Zone-based window snapping for macOS, written in Rust. A native macOS port of foenixZones (FI-0014, Linux/X11),
+which brings the PowerToys FancyZones workflow to the Mac. It runs as a menu-bar app.
 
 ## Install
 
 ```bash
-make deps        # PyObjC for your python3 (skip if `python3 -c "import AppKit"` already works)
-make install     # builds dist/foenixZones.app and copies it to /Applications
+make install     # builds foenixZones.app and copies it to /Applications
 open /Applications/foenixZones.app
 ```
 
@@ -22,13 +21,14 @@ seconds, without a restart. Enable *Start foenixZones when you log in* in the se
 * `foenixZones-<version>.dmg`: drag the app onto the Applications link
 * `foenixZones-<version>.pkg`: a standard macOS Installer package that installs to /Applications
 
-The app is **universal (Apple Silicon + Intel)** and **self-contained**. It carries its own Python runtime and PyObjC
-in `Contents/Frameworks`, so it runs on any Mac with **macOS 11 Big Sur or later** with nothing else installed.
-(macOS 11 is the floor because the app uses SF Symbols and window subtitles.)
+The app is a **self-contained native binary** linking only Apple system frameworks, so it runs on any Mac with
+**macOS 11 Big Sur or later** with nothing else installed. (macOS 11 is the floor because the app uses SF Symbols and
+window subtitles.)
 
-Build-machine requirements: the **universal2 Python from python.org** (Homebrew/pyenv Pythons are single-arch and
-are rejected), Xcode command line tools, and internet access for the PyObjC wheels. The build runs in
-`$TMPDIR/foenixzones-build` because Dropbox/iCloud folders add file attributes that break code signing.
+When both `aarch64-apple-darwin` and `x86_64-apple-darwin` Rust targets are installed (e.g. via
+`rustup target add aarch64-apple-darwin x86_64-apple-darwin`), `make app` and `make installers` automatically produce
+a **universal (Apple Silicon + Intel)** binary; set `UNIVERSAL=1` to require both targets. The build stages the bundle
+in `$TMPDIR/foenixzones-build` because Dropbox/iCloud folders add file attributes that break code signing.
 
 Signing: without a Developer ID the app is ad-hoc signed, and other Macs show a Gatekeeper warning on first open
 (right-click → Open, or System Settings → Privacy & Security → Open Anyway). For warning-free distribution:
@@ -39,10 +39,10 @@ INSTALLER_IDENTITY="Developer ID Installer: Name (TEAMID)" \
 NOTARY_PROFILE=foenix make installers   # profile from: xcrun notarytool store-credentials foenix ...
 ```
 
-Run from source without building: `make run` (or `./bin/foenixzones`), `make editor`, `make settings`.
+Run from source without building a bundle: `make run`, `make editor`, `make settings`.
 When run from a terminal, the terminal app needs the Accessibility permission instead.
 
-Requirements: macOS 11 or later. Running from source needs Python 3.9+ with PyObjC.
+Requirements: macOS 11 or later. Building from source needs Rust (`cargo`) and Xcode command line tools.
 
 ## Using it
 
@@ -65,17 +65,17 @@ selected zone; the Linux build used Ctrl here, but on macOS ⌃+arrows switch Sp
 
 ## What differs from the Linux version
 
-* **Platform layer rewritten** using the Accessibility API (move/resize), a Quartz event tap (drag tracking and
-  global hotkeys), AppKit overlays, and a menu-bar item. The editor and settings are native AppKit windows.
-  `layouts.py` (all geometry) and the config/JSON format are unchanged, and the unit tests are shared.
+* **Native macOS Rust implementation** using `objc2` bindings to the Accessibility API (move/resize), a Quartz event
+  tap (drag tracking and global hotkeys), AppKit overlays, and a menu-bar item. The editor and settings are native
+  AppKit windows. The layout geometry and config/JSON format are unchanged.
 * **Default shortcuts** use ⌃⌥ / ⌃⌥⌘ because ⌘+arrows are text-navigation keys on macOS. The *Activation key*
   setting adds **Command**. *Option* is the Linux "Alt".
 * **Workspaces → Spaces.** Layouts are per display *and* per Mission Control Space. Macs have no public API for
-  Spaces, so this uses the same private CoreGraphics calls as yabai/Amethyst and falls back to a single layout per
-  display if they fail.
+  Spaces, so this uses the same private CoreGraphics calls as yabai/Amethyst (loaded dynamically via `dlopen`/`dlsym`)
+  and falls back to a single layout per display if they fail.
 * **macOS tiling.** While running, foenixZones turns off macOS 15's "drag windows to screen edges to tile" (restored
   on quit; setting under *Window behavior*). If the app is killed ungracefully, run
-  `./bin/foenixzones --restore-macos`.
+  `cargo run -- --restore-macos` (or `/Applications/foenixZones.app/Contents/MacOS/foenixZones --restore-macos`).
 * **Removed (no macOS equivalent):** making the dragged window transparent (other apps' windows can't be made
   transparent), hiding Shift from GNOME, and GNOME shortcut conflict detection.
 * **Zone memory is per session.** X11 kept zone assignments as window properties; on macOS they are kept in memory, so
@@ -87,11 +87,13 @@ selected zone; the Linux build used Ctrl here, but on macOS ⌃+arrows switch Sp
 ## Development
 
 ```bash
-make test      # unit tests for the layout engine
+make test      # unit tests for layouts, config, and keys
 make run       # run the daemon with debug logging
+make editor    # launch the layout editor
+make settings  # launch the settings window
 ```
 
-Layout: `foenixzones/layouts.py` (geometry), `daemon.py` (drag/keyboard logic), `wm.py` (Accessibility API),
-`input_monitor.py` (event tap + hotkeys), `monitors.py`, `spaces.py`, `overlay.py`, `draw.py` (cairo-style
-drawing over CoreGraphics), `ui.py` (AppKit helpers), `editor/`, `settings_window.py`, `macos.py` (tiling, login
-item), `packaging/build-app.sh`.
+Layout: `src/layouts.rs` (geometry), `src/config.rs` (JSON storage), `src/daemon.rs` (drag/keyboard logic),
+`src/wm.rs` (Accessibility API), `src/input_monitor.rs` (event tap + hotkeys), `src/monitors.rs`, `src/spaces.rs`,
+`src/overlay.rs`, `src/draw.rs` (CoreGraphics drawing), `src/ui.rs` (AppKit helpers), `src/editor/`,
+`src/settings_window.rs`, `src/macos.rs` (tiling, login item), `xtask/src/main.rs` (app bundle, DMG & PKG bundler).

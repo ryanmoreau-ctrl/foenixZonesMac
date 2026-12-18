@@ -1,38 +1,33 @@
-.PHONY: deps app dmg installers install test run editor settings clean
+.PHONY: build app dmg installers install test run editor settings clean
 
-PYTHON ?= python3
-# Universal2 python.org Python that gets bundled into the app (build machine only).
-BUNDLE_PYTHON ?= /Library/Frameworks/Python.framework/Versions/Current/bin/python3
 export BUILD_DIR ?= $(or $(TMPDIR),/tmp)/foenixzones-build
 
-deps:
-	$(PYTHON) -m pip install --user pyobjc-core pyobjc-framework-Cocoa pyobjc-framework-Quartz pyobjc-framework-ApplicationServices
+build:
+	cargo build --release
 
 app:
-	PYTHON=$(BUNDLE_PYTHON) bash packaging/build-app.sh
+	cargo run -p xtask -- app
 
-# dist/foenixZones-<version>.dmg and .pkg: universal (Apple Silicon + Intel), macOS 11+,
-# nothing needs to be installed on the target Mac.
+# dist/foenixZones-<version>.dmg and .pkg (macOS 11+, universal when both
+# aarch64-apple-darwin and x86_64-apple-darwin Rust targets are installed).
 installers dmg:
-	PYTHON=$(BUNDLE_PYTHON) bash packaging/build-dmg.sh
+	cargo run -p xtask -- installers
 
-install: app
-	rm -rf /Applications/foenixZones.app
-	ditto "$(BUILD_DIR)/foenixZones.app" /Applications/foenixZones.app
-	@echo "Installed /Applications/foenixZones.app - open it, then grant Accessibility access when asked."
+install:
+	cargo run -p xtask -- install
 
 test:
-	$(PYTHON) -m unittest discover -s tests -v
+	cargo test
 
 run:
-	FOENIXZONES_DEBUG=1 $(PYTHON) bin/foenixzones
+	FOENIXZONES_DEBUG=1 cargo run --
 
 editor:
-	$(PYTHON) bin/foenixzones-editor
+	cargo run -- --editor
 
 settings:
-	$(PYTHON) bin/foenixzones-settings
+	cargo run -- --settings
 
 clean:
+	cargo clean
 	rm -rf dist "$(BUILD_DIR)"
-	find . -name __pycache__ -type d -prune -exec rm -rf {} +

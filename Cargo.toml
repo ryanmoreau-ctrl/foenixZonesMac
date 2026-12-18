@@ -1,0 +1,143 @@
+[workspace]
+members = [".", "xtask"]
+
+[package]
+name = "foenixzones"
+version = "1.0.0"
+edition = "2024"
+description = "Zone-based window snapping for macOS (PowerToys FancyZones workflow)"
+license = "MIT"
+
+[lib]
+name = "foenixzones"
+path = "src/lib.rs"
+
+[[bin]]
+name = "foenixzones"
+path = "src/main.rs"
+
+[dependencies]
+block2 = "0.6"
+dispatch2 = "0.3"
+libc = "0.2"
+objc2 = "0.6"
+objc2-app-kit = { version = "0.3", features = [
+    "NSAlert",
+    "NSAppearance",
+    "NSApplication",
+    "NSAttributedString",
+    "NSBezierPath",
+    "NSBox",
+    "NSButton",
+    "NSCell",
+    "NSClipView",
+    "NSColor",
+    "NSColorSpace",
+    "NSColorWell",
+    "NSControl",
+    "NSCursor",
+    "NSEvent",
+    "NSFont",
+    "NSGraphics",
+    "NSGraphicsContext",
+    "NSGridView",
+    "NSImage",
+    "NSLayoutAnchor",
+    "NSLayoutConstraint",
+    "NSMenu",
+    "NSMenuItem",
+    "NSOpenPanel",
+    "NSPanel",
+    "NSParagraphStyle",
+    "NSPopUpButton",
+    "NSResponder",
+    "NSRunningApplication",
+    "NSSavePanel",
+    "NSScreen",
+    "NSScrollView",
+    "NSSegmentedControl",
+    "NSSlider",
+    "NSStackView",
+    "NSStatusBar",
+    "NSStatusBarButton",
+    "NSStatusItem",
+    "NSStepper",
+    "NSStringDrawing",
+    "NSSwitch",
+    "NSText",
+    "NSTextField",
+    "NSTextView",
+    "NSTrackingArea",
+    "NSUserInterfaceLayout",
+    "NSView",
+    "NSWindow",
+    "NSWorkspace",
+    "block2",
+] }
+objc2-application-services = { version = "0.3", features = [
+    "AXActionConstants",
+    "AXAttributeConstants",
+    "AXConstants",
+    "AXError",
+    "AXRoleConstants",
+    "AXUIElement",
+    "AXValue",
+    "AXValueConstants",
+    "Accessibility",
+    "HIServices",
+    "objc2",
+    "objc2-core-graphics",
+    "objc2-foundation",
+] }
+objc2-core-foundation = { version = "0.3", features = [
+    "CFArray",
+    "CFBase",
+    "CFCGTypes",
+    "CFDictionary",
+    "CFMachPort",
+    "CFNumber",
+    "CFPreferences",
+    "CFRunLoop",
+    "CFString",
+    "objc2",
+] }
+objc2-core-graphics = { version = "0.3", features = [
+    "CGColor",
+    "CGContext",
+    "CGEvent",
+    "CGEventTypes",
+    "CGGeometry",
+    "CGPath",
+    "CGRemoteOperation",
+    "CGWindow",
+    "objc2",
+] }
+objc2-foundation = { version = "0.3", features = [
+    "NSArray",
+    "NSAttributedString",
+    "NSBundle",
+    "NSDictionary",
+    "NSFormatter",
+    "NSGeometry",
+    "NSNotification",
+    "NSNumberFormatter",
+    "NSObject",
+    "NSRange",
+    "NSRunLoop",
+    "NSString",
+    "NSTimer",
+    "NSURL",
+    "NSValue",
+    "block2",
+    "objc2-core-foundation",
+] }
+plist = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+tempfile = "3"
+uuid = { version = "1", features = ["v4"] }
+
+[profile.release]
+lto = true
+codegen-units = 1
+strip = "symbols"
